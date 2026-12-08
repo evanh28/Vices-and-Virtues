@@ -1,0 +1,548 @@
+
+/* ========================================
+   VICES & VIRTUES — UTOPIA
+   ======================================== */
+
+:root {
+    --gold: #c9a45b;
+    --bright-gold: #f4d58a;
+    --parchment: #e4d2a7;
+    --forest: #173b34;
+    --deep-forest: #0b2925;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* PAGE */
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--parchment);
+
+    background: radial-gradient(
+        ellipse at 50% 20%,
+        #31544a 0%,
+        #142f2b 50%,
+        #071b19 100%
+    );
+}
+
+.game {
+    width: 100%;
+    max-width: 1700px;
+    margin: 0 auto;
+    padding: 18px 25px 35px;
+    text-align: center;
+}
+
+/* HEADER */
+
+.game-branding {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.game-logo {
+    display: block;
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+}
+
+h1 {
+    margin: 5px 0;
+    font-size: clamp(30px, 4vw, 50px);
+    font-weight: normal;
+    letter-spacing: 7px;
+    color: var(--bright-gold);
+
+    text-shadow:
+        0 2px 3px #000,
+        0 0 18px #c9a45b44;
+}
+
+.subtitle {
+    margin: 3px 0 12px;
+    color: #c9b78c;
+    font-size: 15px;
+    font-style: italic;
+    letter-spacing: 2px;
+}
+
+/* TURN DISPLAY */
+
+.turn-display {
+    display: inline-block;
+    min-width: 220px;
+    padding: 11px 28px;
+    margin: 8px 0 22px;
+
+    background: linear-gradient(
+        135deg,
+        #31544a,
+        #102c27,
+        #31544a
+    );
+
+    border: 2px solid var(--gold);
+    outline: 1px solid #65502c;
+    outline-offset: 3px;
+
+    color: var(--bright-gold);
+    font-size: 21px;
+    letter-spacing: 2px;
+
+    box-shadow:
+        0 5px 20px #0008,
+        inset 0 0 15px #0006;
+}
+
+/* MAIN LAYOUT */
+
+.game-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(115px, 1fr)
+        minmax(0, 1150px)
+        minmax(115px, 1fr);
+
+    gap: 18px;
+    align-items: center;
+}
+
+.board-section {
+    min-width: 0;
+}
+
+/* ========================================
+   UTOPIA BOARD ARTWORK
+   ======================================== */
+
+.utopia-board-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1710 / 1260;
+    overflow: hidden;
+
+    filter: drop-shadow(
+        0 12px 22px #0008
+    );
+}
+
+/*
+   This is your actual uploaded board image.
+   It includes the island, gold border,
+   squares, coordinates, and lettering.
+*/
+
+.board-background {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* INTERACTIVE GRID */
+
+#board {
+    position: absolute;
+    z-index: 2;
+
+    /*
+       These values position the grid
+       over the illustrated 9x6 squares.
+    */
+
+    left: 10.35%;
+    top: 13.9%;
+
+    width: 79.4%;
+    height: 72.3%;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(9, minmax(0, 1fr));
+
+    grid-template-rows:
+        repeat(6, minmax(0, 1fr));
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+    outline: none;
+    box-shadow: none;
+
+    background: transparent;
+    overflow: hidden;
+}
+
+/* FIXED SQUARES */
+
+.square {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.square.light,
+.square.dark {
+    background: transparent;
+}
+
+.square:hover {
+    box-shadow:
+        inset 0 0 0 3px #e6c16c;
+}
+
+.square.selected {
+    background: rgba(235, 195, 91, 0.25);
+
+    box-shadow:
+        inset 0 0 0 4px #ffe7a0,
+        inset 0 0 20px #e6c16c88;
+}
+
+/* CHARACTER PORTRAITS */
+
+.piece {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    pointer-events: none;
+}
+
+.piece-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+    filter: none;
+
+    pointer-events: none;
+    user-select: none;
+}
+
+/* CAPTURED PIECES */
+
+.captured-panel {
+    min-height: 310px;
+    padding: 15px 10px;
+
+    background: linear-gradient(
+        145deg,
+        #25473f,
+        #102b27
+    );
+
+    border: 3px double var(--gold);
+
+    box-shadow:
+        0 0 0 4px #10231f,
+        0 8px 25px #0008,
+        inset 0 0 20px #0007;
+}
+
+.captured-panel h3 {
+    margin: 5px 0 15px;
+    padding-bottom: 12px;
+
+    color: var(--bright-gold);
+    font-size: 17px;
+    font-weight: normal;
+
+    border-bottom: 1px solid #796039;
+}
+
+.captured-list {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.captured-piece {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    padding: 3px;
+
+    background: #17332d;
+    border: 1px solid #80643c;
+    border-radius: 3px;
+}
+
+.captured-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: none;
+}
+
+/* BUTTONS */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+button {
+    padding: 13px 24px;
+
+    color: var(--bright-gold);
+
+    background: linear-gradient(
+        180deg,
+        #35584a,
+        #152c27
+    );
+
+    border: 2px solid var(--gold);
+    border-radius: 3px;
+
+    font-family: Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 10px #0008,
+        inset 0 1px 2px #ffffff22;
+}
+
+button:hover:not(:disabled) {
+    background: #466c56;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* MESSAGES */
+
+#message {
+    min-height: 25px;
+    margin-top: 22px;
+
+    color: var(--bright-gold);
+    font-size: 18px;
+    font-style: italic;
+}
+
+.instructions {
+    color: #b8aa87;
+    font-size: 14px;
+}
+
+/* POPUP SCREENS */
+
+.modal-overlay {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background: #061713e8;
+    backdrop-filter: blur(6px);
+}
+
+.modal {
+    width: min(100%, 600px);
+    max-height: 90vh;
+    overflow-y: auto;
+
+    padding: 30px;
+    text-align: center;
+
+    background: linear-gradient(
+        145deg,
+        #294b40,
+        #102b27
+    );
+
+    border: 5px ridge var(--gold);
+
+    box-shadow:
+        0 0 0 6px #0b211c,
+        0 20px 65px #000;
+}
+
+.modal h2 {
+    margin: 10px 0 18px;
+
+    font-size: clamp(22px, 4vw, 38px);
+    font-weight: normal;
+    letter-spacing: 3px;
+
+    color: var(--bright-gold);
+}
+
+.modal p {
+    line-height: 1.6;
+}
+
+.modal-logo {
+    display: block;
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 12px;
+    object-fit: contain;
+}
+
+/* MERCY RESTORATION */
+
+.mercy-choices {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(110px, 1fr));
+
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.mercy-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+
+    min-width: 0;
+    padding: 7px;
+}
+
+.mercy-choice-image {
+    width: 100%;
+    max-height: 130px;
+    object-fit: contain;
+}
+
+/* VICTORY SCREEN */
+
+.victory-logo {
+    display: block;
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 12px;
+    object-fit: contain;
+}
+
+.victory-modal {
+    border: 5px ridge #d5af62;
+}
+
+.victory-ornament {
+    color: var(--gold);
+    font-size: 34px;
+}
+
+.victory-modal h2 {
+    color: #f1d99a;
+}
+
+.restart-instruction {
+    font-size: 20px;
+    color: var(--bright-gold);
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 850px) {
+    .game {
+        padding: 12px;
+    }
+
+    .game-layout {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .board-section {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .captured-panel {
+        min-height: 120px;
+    }
+
+    .game-logo {
+        width: 70px;
+        height: 70px;
+    }
+
+    .victory-logo {
+        width: 100px;
+        height: 100px;
+    }
+}
