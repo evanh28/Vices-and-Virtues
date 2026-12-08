@@ -1,206 +1,131 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Vices &amp; Virtues | Utopia</title>
+    <title>Vices & Virtues — Utopia</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <main class="game">
+<main class="game">
 
-        <!-- GAME HEADER -->
-
-        <header class="game-branding">
-
-            <img
-                src="assets/logo.png"
-                alt="Vices and Virtues emblem"
-                class="game-logo"
-            >
-
-            <h1>VICES &amp; VIRTUES</h1>
-
-            <p class="subtitle">
-                A Medieval Game of Moral Conflict
-            </p>
-
-        </header>
-
-        <!-- CURRENT TURN -->
-
-        <div id="turnDisplay" class="turn-display">
-            Virtues' Turn
-        </div>
-
-        <!-- MAIN GAME -->
-
-        <div class="game-layout">
-
-            <aside class="captured-panel">
-                <h3>Captured Vices</h3>
-
-                <div
-                    id="capturedVices"
-                    class="captured-list"
-                ></div>
-            </aside>
-
-            <section class="board-section">
-
-                <div class="utopia-board-frame">
-
-                    <!-- Original board illustration -->
-                    <img
-                        src="assets/boardDesign.png"
-                        alt="Utopia board and island map"
-                        class="board-background"
-                        draggable="false"
-                    >
-
-                    <!-- Interactive 9x6 board -->
-                    <div id="board"></div>
-
-                </div>
-
-            </section>
-
-            <aside class="captured-panel">
-                <h3>Captured Virtues</h3>
-
-                <div
-                    id="capturedVirtues"
-                    class="captured-list"
-                ></div>
-            </aside>
-
-        </div>
-
-        <!-- GAME CONTROLS -->
-
-        <div class="controls">
-
-            <button id="undoMove">
-                Undo Move
-            </button>
-
-            <button id="undoTurn">
-                Undo Turn
-            </button>
-
-            <button id="endTurn">
-                End Turn (Space)
-            </button>
-
-            <button id="rulebookButton" type="button">
-                View Rulebook
-            </button>
-
-        </div>
-
-        <p id="message" aria-live="polite">
-            Virtues move first. Select a piece.
-        </p>
-
-        <p class="instructions">
-            Click a piece, then its destination.
-            Hold Shift and click to capture your own piece.
-            Press Space to end your turn.
-        </p>
-
-    </main>
-
-    <!-- MERCY RESTORATION -->
-
-    <div
-        id="mercyOverlay"
-        class="modal-overlay"
-        hidden
-    >
-
-        <section
-            class="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="mercyTitle"
+    <header class="game-branding">
+        <img
+            class="game-logo"
+            src="assets/logo.png"
+            alt="Vices and Virtues Logo"
         >
 
-            <img
-                src="assets/logo.png"
-                alt=""
-                class="modal-logo"
-            >
+        <h1>VICES & VIRTUES</h1>
 
-            <h2 id="mercyTitle">
-                MERCY'S REDEMPTION
-            </h2>
+        <p class="subtitle">
+            A Medieval Game of Moral Conflict
+        </p>
+    </header>
 
-            <p>
-                Mercy has reached the opposite side.
-                Choose a captured Virtue to restore
-                in her place, or keep Mercy.
-            </p>
+    <div id="turnDisplay" class="turn-display">
+        Vices' Turn
+    </div>
 
-            <div
-                id="mercyChoices"
-                class="mercy-choices"
-            ></div>
+    <div class="game-layout">
 
-            <button id="keepMercy">
-                Keep Mercy
-            </button>
+        <aside class="captured-panel">
+            <h3>Captured Vices</h3>
+            <div id="capturedVices" class="captured-list"></div>
+        </aside>
+
+        <section class="board-section">
+
+            <div class="utopia-board-frame">
+
+                <img
+                    class="board-background"
+                    src="assets/boardDesign.png"
+                    alt="Utopia Game Board"
+                >
+
+                <div id="board"></div>
+
+            </div>
 
         </section>
 
-    </div>
-
-    <!-- VICTORY SCREEN -->
-
-    <div
-        id="victoryOverlay"
-        class="modal-overlay victory-overlay"
-        hidden
-    >
-
-        <section
-            class="modal victory-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="victoryTitle"
-        >
-
-            <img
-                src="assets/logo.png"
-                alt="Vices and Virtues emblem"
-                class="victory-logo"
-            >
-
-            <p class="victory-ornament">
-                ✦ ✧ ✦
-            </p>
-
-            <h2 id="victoryTitle"></h2>
-
-            <p id="victoryDescription"></p>
-
-            <p class="restart-instruction">
-                Press SPACE to play again
-            </p>
-
-            <button id="restartGame">
-                Play Again
-            </button>
-
-        </section>
+        <aside class="captured-panel">
+            <h3>Captured Virtues</h3>
+            <div id="capturedVirtues" class="captured-list"></div>
+        </aside>
 
     </div>
 
-    <script src="game.js"></script>
+    <div class="controls">
+        <button id="undoMove">Undo Move</button>
+        <button id="undoTurn">Undo Turn</button>
+        <button id="endTurn">End Turn (Space)</button>
+        <button id="rulebookButton">View Rulebook</button>
+    </div>
+
+    <p id="message">
+        Vices move first. Select a piece to begin.
+    </p>
+
+    <p class="instructions">
+        Click a piece, then its destination.
+        Hold Shift and click a friendly piece to capture it.
+        Press Space to end your turn.
+    </p>
+
+</main>
+
+<!-- MERCY RESTORATION -->
+
+<div id="mercyOverlay" class="modal-overlay" hidden>
+
+    <div class="modal">
+
+        <img class="modal-logo" src="assets/logo.png" alt="">
+
+        <h2>Mercy's Restoration</h2>
+
+        <p>
+            Choose a captured Virtue to restore,
+            or keep Mercy.
+        </p>
+
+        <div id="mercyChoices" class="mercy-choices"></div>
+
+        <button id="keepMercy">Keep Mercy</button>
+
+    </div>
+
+</div>
+
+<!-- VICTORY SCREEN -->
+
+<div id="victoryOverlay" class="modal-overlay" hidden>
+
+    <div class="modal victory-modal">
+
+        <img class="victory-logo" src="assets/logo.png" alt="">
+
+        <div class="victory-ornament">✦</div>
+
+        <h2 id="victoryTitle"></h2>
+
+        <p>Press Space to play again.</p>
+
+        <button id="restartGame">Play Again</button>
+
+    </div>
+
+</div>
+
+<script src="game.js"></script>
 
 </body>
 </html>
