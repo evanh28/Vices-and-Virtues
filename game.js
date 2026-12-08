@@ -691,3 +691,9 @@ document.addEventListener('keydown', event => {
 // START GAME
 
 resetGame();
+
+// Rulebook button
+document.getElementById('rulebookButton')
+    .addEventListener('click', () => {
+        window.open('rulebook.pdf', '_blank', 'noopener');
+    });
