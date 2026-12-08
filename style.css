@@ -11,11 +11,12 @@
     --forest: #173b34;
     --deep-forest: #0b2925;
 
-    /* Adjust character size here */
-    --piece-scale: 1.12;
+    /* Character adjustments */
+    --virtue-scale: 1.17;
+    --vice-scale: 1.07;
 
-    /* Move Virtues upward */
     --virtue-offset: -8%;
+    --vice-offset: -15%;
 }
 
 * {
@@ -266,16 +267,6 @@ h1 {
    CHARACTER PORTRAITS
    ======================================== */
 
-/*
-   Every piece occupies its entire square.
-
-   The image is enlarged slightly to make
-   the characters fill the board squares.
-
-   The square itself never changes size
-   because of the portrait.
-*/
-
 .piece {
     position: absolute;
     inset: 0;
@@ -298,9 +289,6 @@ h1 {
     object-fit: contain;
     object-position: center;
 
-    transform: scale(var(--piece-scale));
-    transform-origin: center;
-
     filter: none;
 
     pointer-events: none;
@@ -308,20 +296,25 @@ h1 {
 }
 
 /* ========================================
-   VIRTUE POSITIONING
+   VIRTUES — LARGER, SHIFTED UP
    ======================================== */
-
-/*
-   Virtues have the same scale as Vices.
-
-   They are shifted upward without
-   reducing their image dimensions.
-*/
 
 .piece.virtue .piece-image {
     transform:
         translateY(var(--virtue-offset))
-        scale(var(--piece-scale));
+        scale(var(--virtue-scale));
+
+    transform-origin: center;
+}
+
+/* ========================================
+   VICES — SLIGHTLY SMALLER, SHIFTED UP
+   ======================================== */
+
+.piece.vice .piece-image {
+    transform:
+        translateY(var(--vice-offset))
+        scale(var(--vice-scale));
 
     transform-origin: center;
 }
@@ -329,13 +322,6 @@ h1 {
 /* ========================================
    CAPTURED PIECE PANELS
    ======================================== */
-
-/*
-   Panels resize with the layout.
-
-   Captured portraits automatically resize
-   to fit their available panel width.
-*/
 
 .captured-panel {
     width: 100%;
@@ -369,7 +355,7 @@ h1 {
     border-bottom: 1px solid #796039;
 }
 
-/* Captured pieces fill available width */
+/* Captured pieces resize with panel width */
 
 .captured-list {
     display: grid;
