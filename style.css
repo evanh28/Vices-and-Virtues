@@ -11,11 +11,12 @@
     --forest: #173b34;
     --deep-forest: #0b2925;
 
-    /* Character adjustments */
-    --virtue-scale: 1.27;
+    /* CHARACTER SIZE */
+    --virtue-scale: 1.17;
     --vice-scale: 1.07;
 
-    --virtue-offset: -10%;
+    /* CHARACTER VERTICAL POSITION */
+    --virtue-offset: -13%;
     --vice-offset: -10%;
 }
 
@@ -296,7 +297,7 @@ h1 {
 }
 
 /* ========================================
-   VIRTUES — LARGER, SHIFTED UP
+   VIRTUES — 117%, SHIFTED UP 13%
    ======================================== */
 
 .piece.virtue .piece-image {
@@ -308,7 +309,7 @@ h1 {
 }
 
 /* ========================================
-   VICES — SLIGHTLY SMALLER, SHIFTED UP
+   VICES — 107%, SHIFTED UP 10%
    ======================================== */
 
 .piece.vice .piece-image {
@@ -355,7 +356,7 @@ h1 {
     border-bottom: 1px solid #796039;
 }
 
-/* Captured pieces resize with panel width */
+/* CAPTURED PIECES RESIZE WITH PANELS */
 
 .captured-list {
     display: grid;
