@@ -1,7 +1,7 @@
 
 /* ========================================
    VICES & VIRTUES — UTOPIA
-   FIXED-SIZE GAME LAYOUT
+   RESPONSIVE GAME LAYOUT
    ======================================== */
 
 :root {
@@ -10,6 +10,12 @@
     --parchment: #e4d2a7;
     --forest: #173b34;
     --deep-forest: #0b2925;
+
+    /* Adjust character size here */
+    --piece-scale: 1.12;
+
+    /* Move Virtues upward */
+    --virtue-offset: -8%;
 }
 
 * {
@@ -25,13 +31,12 @@
    ======================================== */
 
 html {
-    min-width: 0;
+    width: 100%;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
-    overflow-x: auto;
 
     font-family: Georgia, "Times New Roman", serif;
     color: var(--parchment);
@@ -46,11 +51,10 @@ body {
 
 .game {
     width: 100%;
-    min-width: 0;
-    max-width: none;
+    max-width: 1700px;
 
     margin: 0 auto;
-    padding: 18px 25px 35px;
+    padding: 18px 20px 35px;
 
     text-align: center;
 }
@@ -130,57 +134,38 @@ h1 {
 }
 
 /* ========================================
-   FIXED MAIN GAME LAYOUT
+   RESPONSIVE GAME LAYOUT
    ======================================== */
-
-/*
-   Captured panel: 190px
-   Board artwork: 1026px
-   Captured panel: 190px
-
-   Total including gaps: 1442px
-
-   These dimensions do not shrink
-   when the browser window changes.
-*/
 
 .game-layout {
     display: grid;
 
     grid-template-columns:
-        190px 1026px 190px;
+        minmax(150px, 1fr)
+        minmax(0, 1150px)
+        minmax(150px, 1fr);
 
-    gap: 18px;
+    gap: clamp(10px, 1.3vw, 18px);
 
-    width: 1442px;
-    max-width: none;
-
-    margin: 0 auto;
-
-    justify-content: center;
     align-items: center;
+    width: 100%;
 }
 
 .board-section {
-    width: 1026px;
-    min-width: 1026px;
+    min-width: 0;
+    width: 100%;
 }
 
 /* ========================================
-   FIXED UTOPIA BOARD ARTWORK
+   RESPONSIVE BOARD ARTWORK
    ======================================== */
 
 .utopia-board-frame {
     position: relative;
     display: block;
 
-    width: 1026px;
-    height: 756px;
-
-    min-width: 1026px;
-    min-height: 756px;
-
-    aspect-ratio: auto;
+    width: 100%;
+    aspect-ratio: 1710 / 1260;
 
     overflow: hidden;
 
@@ -194,9 +179,8 @@ h1 {
     inset: 0;
 
     display: block;
-
-    width: 1026px;
-    height: 756px;
+    width: 100%;
+    height: 100%;
 
     object-fit: fill;
 
@@ -205,24 +189,18 @@ h1 {
 }
 
 /* ========================================
-   FIXED INTERACTIVE 9 x 6 GRID
+   INTERACTIVE 9 x 6 GRID
    ======================================== */
-
-/*
-   These dimensions match the original
-   positioning percentages on the
-   1026 x 756 board image.
-*/
 
 #board {
     position: absolute;
     z-index: 2;
 
-    left: 106.191px;
-    top: 105.084px;
+    left: 10.35%;
+    top: 13.9%;
 
-    width: 814.644px;
-    height: 546.588px;
+    width: 79.4%;
+    height: 72.3%;
 
     display: grid;
 
@@ -285,15 +263,17 @@ h1 {
 }
 
 /* ========================================
-   FIXED CHARACTER SIZING
+   CHARACTER PORTRAITS
    ======================================== */
 
 /*
-   Each square is approximately:
-   90.516px wide x 91.098px tall.
+   Every piece occupies its entire square.
 
-   Character portraits fill their square.
-   No scaling transforms are used.
+   The image is enlarged slightly to make
+   the characters fill the board squares.
+
+   The square itself never changes size
+   because of the portrait.
 */
 
 .piece {
@@ -318,6 +298,9 @@ h1 {
     object-fit: contain;
     object-position: center;
 
+    transform: scale(var(--piece-scale));
+    transform-origin: center;
+
     filter: none;
 
     pointer-events: none;
@@ -329,34 +312,37 @@ h1 {
    ======================================== */
 
 /*
-   Virtues retain 100% image size.
+   Virtues have the same scale as Vices.
 
-   Shift upward by 8% of square height.
-   No shrinking.
+   They are shifted upward without
+   reducing their image dimensions.
 */
 
 .piece.virtue .piece-image {
-    top: -8%;
-    bottom: auto;
+    transform:
+        translateY(var(--virtue-offset))
+        scale(var(--piece-scale));
 
-    width: 100%;
-    height: 100%;
-
-    object-fit: contain;
-    object-position: center;
+    transform-origin: center;
 }
 
 /* ========================================
-   FIXED CAPTURED-PIECE PANELS
+   CAPTURED PIECE PANELS
    ======================================== */
 
+/*
+   Panels resize with the layout.
+
+   Captured portraits automatically resize
+   to fit their available panel width.
+*/
+
 .captured-panel {
-    width: 190px;
-    min-width: 190px;
+    width: 100%;
+    min-width: 0;
+    min-height: 250px;
 
-    min-height: 310px;
-
-    padding: 18px 14px;
+    padding: clamp(8px, 1vw, 16px);
 
     background: linear-gradient(
         145deg,
@@ -377,41 +363,31 @@ h1 {
     padding-bottom: 12px;
 
     color: var(--bright-gold);
-    font-size: 17px;
+    font-size: clamp(13px, 1.2vw, 17px);
     font-weight: normal;
 
     border-bottom: 1px solid #796039;
 }
 
-/* ========================================
-   FIXED CAPTURED PORTRAITS
-   ======================================== */
-
-/*
-   Captured portraits remain 150 x 150px,
-   regardless of board or browser size.
-*/
+/* Captured pieces fill available width */
 
 .captured-list {
     display: grid;
 
-    grid-template-columns: 150px;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
 
-    justify-content: center;
-
-    gap: 10px;
+    gap: clamp(4px, 0.7vw, 10px);
 }
 
 .captured-piece {
     position: relative;
 
-    width: 150px;
-    height: 150px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
 
-    min-width: 150px;
-    min-height: 150px;
-
-    aspect-ratio: auto;
+    min-width: 0;
+    min-height: 0;
 
     background: #17332d;
 
@@ -636,25 +612,70 @@ button:disabled {
 }
 
 /* ========================================
-   SMALL SCREEN BEHAVIOR
+   TABLET AND MOBILE
    ======================================== */
 
-/*
-   Fixed sizes are deliberately preserved.
-
-   Smaller screens scroll horizontally
-   instead of shrinking the board or pieces.
-*/
-
-@media (max-width: 1492px) {
+@media (max-width: 850px) {
 
     .game {
-        width: 1492px;
-        max-width: none;
+        padding: 12px;
     }
 
     .game-layout {
-        margin-left: 0;
-        margin-right: 0;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .board-section {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .captured-panel {
+        min-height: 120px;
+    }
+
+    .captured-list {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .game-logo {
+        width: 70px;
+        height: 70px;
+    }
+
+    .victory-logo {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .game {
+        padding: 8px;
+    }
+
+    .game-layout {
+        gap: 8px;
+    }
+
+    .captured-panel {
+        padding: 6px;
+    }
+
+    .captured-panel h3 {
+        font-size: 12px;
+    }
+
+    .captured-list {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    button {
+        padding: 10px 12px;
+        font-size: 12px;
     }
 }
