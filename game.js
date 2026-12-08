@@ -1,74 +1,38 @@
 
-// ========================================
-// VICES & VIRTUES — UTOPIA
-// ========================================
+"use strict";
 
-// HTML ELEMENTS
+/* ========================================
+   VICES & VIRTUES — GAME LOGIC
+   ======================================== */
 
-const boardElement = document.getElementById('board');
-const turnDisplay = document.getElementById('turnDisplay');
-const messageElement = document.getElementById('message');
-
-const capturedVicesElement =
-    document.getElementById('capturedVices');
-
-const capturedVirtuesElement =
-    document.getElementById('capturedVirtues');
-
-const undoMoveButton =
-    document.getElementById('undoMove');
-
-const undoTurnButton =
-    document.getElementById('undoTurn');
-
-const endTurnButton =
-    document.getElementById('endTurn');
-
-const victoryOverlay =
-    document.getElementById('victoryOverlay');
-
-const victoryTitle =
-    document.getElementById('victoryTitle');
-
-const victoryDescription =
-    document.getElementById('victoryDescription');
-
-const mercyOverlay =
-    document.getElementById('mercyOverlay');
-
-const mercyChoices =
-    document.getElementById('mercyChoices');
-
-// PIECES
+const $ = id => document.getElementById(id);
 
 const vices = [
-    'Greed',
-    'Wrath',
-    'Gluttony',
-    'Lust',
-    'Treachery',
-    'Complacency',
-    'Fraud',
-    'Violence',
-    'Heresy'
+    "Greed",
+    "Wrath",
+    "Gluttony",
+    "Lust",
+    "Treachery",
+    "Complacency",
+    "Fraud",
+    "Violence",
+    "Heresy"
 ];
 
 const virtues = [
-    'Patience',
-    'Hope',
-    'Steadfastness',
-    'Obedience',
-    'Faith',
-    'Humility',
-    'Mercy',
-    'Charity',
-    'Discretion'
+    "Patience",
+    "Hope",
+    "Steadfastness",
+    "Obedience",
+    "Faith",
+    "Humility",
+    "Mercy",
+    "Charity",
+    "Discretion"
 ];
 
 const ROWS = 6;
 const COLS = 9;
-
-// GAME STATE
 
 let board;
 let currentTurn;
@@ -83,159 +47,174 @@ let turnStart;
 let winner;
 let pendingMercy;
 
-// CREATE STARTING BOARD
+/* CREATE BOARD */
 
 function newBoard() {
+
     const next = Array.from(
         { length: ROWS },
         () => Array(COLS).fill(null)
     );
 
     for (let col = 0; col < COLS; col++) {
+
         next[0][col] = {
             name: vices[col],
-            side: 'vice'
+            side: "vice"
         };
 
         next[5][col] = {
             name: virtues[col],
-            side: 'virtue'
+            side: "virtue"
         };
     }
 
     return next;
 }
 
-// SAVE STATE
+/* SAVE GAME STATE */
 
 function saveState() {
+
     return {
         board: board.map(row =>
             row.map(piece =>
-                piece ? {...piece} : null
+                piece ? { ...piece } : null
             )
         ),
 
         capturedVices: [...capturedVices],
         capturedVirtues: [...capturedVirtues],
 
-        pendingMercy: pendingMercy
-            ? {...pendingMercy}
-            : null,
+        winner: winner,
 
-        winner: winner
+        pendingMercy: pendingMercy
+            ? { ...pendingMercy }
+            : null
     };
 }
 
-// RESTORE STATE
+/* RESTORE GAME STATE */
 
 function restoreState(state) {
+
     board = state.board.map(row =>
         row.map(piece =>
-            piece ? {...piece} : null
+            piece ? { ...piece } : null
         )
     );
 
     capturedVices = [...state.capturedVices];
     capturedVirtues = [...state.capturedVirtues];
 
+    winner = state.winner;
+
     pendingMercy = state.pendingMercy
-        ? {...state.pendingMercy}
+        ? { ...state.pendingMercy }
         : null;
 
-    winner = state.winner;
     selected = null;
 }
 
-// RESET GAME
+/* MESSAGE */
+
+function setMessage(text) {
+    $("message").textContent = text;
+}
+
+/* CHARACTER IMAGES */
+
+function portrait(name, className) {
+
+    const image = document.createElement("img");
+
+    image.className = className;
+
+    image.src =
+        "assets/" + name.toLowerCase() + ".png";
+
+    image.alt = name;
+    image.title = name;
+
+    image.draggable = false;
+
+    return image;
+}
+
+/* RESET GAME */
 
 function resetGame() {
+
     board = newBoard();
 
-    currentTurn = 'vice';
+    currentTurn = "vice";
+
     selected = null;
 
     capturedVices = [];
     capturedVirtues = [];
 
     moveHistory = [];
+
     winner = null;
     pendingMercy = null;
 
     turnStart = saveState();
 
     setMessage(
-        'Vices move first. Select a piece to begin.'
+        "Vices move first. Select a piece to begin."
     );
 
     drawBoard();
 }
 
-// IMAGE PATHS
-
-function getPieceImage(name) {
-    return 'assets/' + name.toLowerCase() + '.png';
-}
-
-// MESSAGES
-
-function setMessage(text) {
-    messageElement.textContent = text;
-}
-
-// CREATE CHARACTER IMAGE
-
-function makeImage(name, className) {
-    const image = document.createElement('img');
-
-    image.src = getPieceImage(name);
-    image.alt = name;
-    image.title = name;
-    image.className = className;
-    image.draggable = false;
-
-    return image;
-}
-
-// DRAW BOARD
+/* DRAW BOARD */
 
 function drawBoard() {
-    boardElement.innerHTML = '';
+
+    const boardElement = $("board");
+
+    boardElement.replaceChildren();
 
     for (let row = 0; row < ROWS; row++) {
+
         for (let col = 0; col < COLS; col++) {
 
-            const square = document.createElement('div');
+            const square = document.createElement("div");
 
-            square.className =
-                'square ' +
-                ((row + col) % 2 === 0
-                    ? 'light'
-                    : 'dark');
+            square.className = "square";
 
             if (
                 selected &&
                 selected.row === row &&
                 selected.col === col
             ) {
-                square.classList.add('selected');
+                square.classList.add("selected");
             }
-
-            square.addEventListener('click', (event) => {
-                handleSquareClick(row, col, event.shiftKey);
-            });
 
             const piece = board[row][col];
 
+            square.addEventListener(
+                "click",
+                event => {
+                    handleSquareClick(
+                        row,
+                        col,
+                        event.shiftKey
+                    );
+                }
+            );
+
             if (piece) {
+
                 const holder =
-                    document.createElement('div');
+                    document.createElement("div");
 
                 holder.className =
-                    'piece ' + piece.side;
+                    "piece " + piece.side;
 
                 holder.appendChild(
-                    makeImage(piece.name, 'piece-image')
+                    portrait(piece.name, "piece-image")
                 );
 
                 square.appendChild(holder);
@@ -248,56 +227,78 @@ function drawBoard() {
     updateDisplays();
 }
 
-// HANDLE CLICKS
+/* CLICK A SQUARE */
 
+function handleSquareClick(
+    row,
+    col,
+    shiftHeld = false
+) {
 
-function handleSquareClick(row, col, shiftHeld = false) {
     if (winner || pendingMercy) {
         return;
     }
 
     const clickedPiece = board[row][col];
 
-    // Select a piece if nothing is selected.
+    /* SELECT PIECE */
+
     if (!selected) {
+
         if (
             clickedPiece &&
             clickedPiece.side === currentTurn
         ) {
+
             selected = { row, col };
 
-            setMessage(clickedPiece.name + ' selected.');
+            setMessage(
+                clickedPiece.name + " selected."
+            );
+
             drawBoard();
         }
 
         return;
     }
 
-    // Click selected piece again to deselect.
+    /* DESELECT PIECE */
+
     if (
         selected.row === row &&
         selected.col === col
     ) {
+
         selected = null;
-        setMessage('Selection cleared.');
+
+        setMessage("Selection cleared.");
+
         drawBoard();
+
         return;
     }
 
-    // Normal click on friendly piece switches selection.
+    /* SWITCH FRIENDLY SELECTION */
+
     if (
         clickedPiece &&
         clickedPiece.side === currentTurn &&
         !shiftHeld
     ) {
+
         selected = { row, col };
 
-        setMessage(clickedPiece.name + ' selected.');
+        setMessage(
+            clickedPiece.name + " selected."
+        );
+
         drawBoard();
+
         return;
     }
 
-    // Move or capture (including friendly capture).
+    /* MOVE OR CAPTURE */
+
     movePiece(
         selected.row,
         selected.col,
@@ -306,15 +307,24 @@ function handleSquareClick(row, col, shiftHeld = false) {
     );
 }
 
-// MOVE AND CAPTURE
+/* MOVE PIECE */
 
-function movePiece(fromRow, fromCol, toRow, toCol) {
+function movePiece(
+    fromRow,
+    fromCol,
+    toRow,
+    toCol
+) {
+
     if (winner || pendingMercy) {
         return;
     }
 
-    const movingPiece = board[fromRow][fromCol];
-    const targetPiece = board[toRow][toCol];
+    const movingPiece =
+        board[fromRow][fromCol];
+
+    const targetPiece =
+        board[toRow][toCol];
 
     if (
         !movingPiece ||
@@ -323,46 +333,60 @@ function movePiece(fromRow, fromCol, toRow, toCol) {
         return;
     }
 
-    // Save state before moving.
     moveHistory.push(saveState());
 
-    // Capture enemy.
+    /* CAPTURE */
+
     if (targetPiece) {
-        if (targetPiece.side === 'vice') {
-            capturedVices.push(targetPiece.name);
+
+        if (targetPiece.side === "vice") {
+
+            capturedVices.push(
+                targetPiece.name
+            );
+
         } else {
-            capturedVirtues.push(targetPiece.name);
+
+            capturedVirtues.push(
+                targetPiece.name
+            );
         }
     }
 
-    // Move piece.
     board[toRow][toCol] = movingPiece;
+
     board[fromRow][fromCol] = null;
 
     selected = null;
 
     if (targetPiece) {
+
         setMessage(
             movingPiece.name +
-            ' captured ' +
-            targetPiece.name + '!'
+            " captured " +
+            targetPiece.name +
+            "!"
         );
+
     } else {
+
         setMessage(
-            movingPiece.name + ' moved.'
+            movingPiece.name + " moved."
         );
     }
 
     checkVictory();
 
-    // Mercy's restoration ability.
+    /* MERCY RESTORATION */
+
     if (
         !winner &&
-        movingPiece.name === 'Mercy' &&
-        movingPiece.side === 'virtue' &&
+        movingPiece.name === "Mercy" &&
+        movingPiece.side === "virtue" &&
         toRow === 0 &&
         capturedVirtues.length > 0
     ) {
+
         pendingMercy = {
             row: toRow,
             col: toCol
@@ -372,35 +396,33 @@ function movePiece(fromRow, fromCol, toRow, toCol) {
     drawBoard();
 }
 
-// CHECK VICTORY
+/* CHECK VICTORY */
 
 function checkVictory() {
 
-    // Virtues capture all nine Vices.
-    if (capturedVices.length === vices.length) {
-        winner = 'virtue';
+    if (
+        capturedVices.length === vices.length
+    ) {
+
+        winner = "virtue";
+
         return;
     }
 
-    // Vices capture Faith, Hope, and Charity.
-    const required = [
-        'Faith',
-        'Hope',
-        'Charity'
-    ];
-
     if (
-        required.every(name =>
-            capturedVirtues.includes(name)
+        ["Faith", "Hope", "Charity"].every(
+            name => capturedVirtues.includes(name)
         )
     ) {
-        winner = 'vice';
+
+        winner = "vice";
     }
 }
 
-// MERCY RESTORATION
+/* MERCY RESTORATION */
 
 function resolveMercy(name) {
+
     if (!pendingMercy || winner) {
         return;
     }
@@ -414,36 +436,37 @@ function resolveMercy(name) {
             return;
         }
 
-        // Replace Mercy with restored Virtue.
         board[pendingMercy.row][pendingMercy.col] = {
             name: name,
-            side: 'virtue'
+            side: "virtue"
         };
 
-        // Remove restored piece from captures.
         capturedVirtues.splice(index, 1);
 
         setMessage(
-            'Mercy restored ' +
+            "Mercy restored " +
             name +
-            ' to the board!'
+            " to the board!"
         );
 
     } else {
+
         setMessage(
-            'Mercy remains on the board.'
+            "Mercy remains on the board."
         );
     }
 
     pendingMercy = null;
 
     checkVictory();
+
     drawBoard();
 }
 
-// UNDO LAST MOVE
+/* UNDO LAST MOVE */
 
 function undoMove() {
+
     if (
         winner ||
         pendingMercy ||
@@ -454,14 +477,15 @@ function undoMove() {
 
     restoreState(moveHistory.pop());
 
-    setMessage('Last move undone.');
+    setMessage("Last move undone.");
 
     drawBoard();
 }
 
-// UNDO CURRENT TURN
+/* UNDO CURRENT TURN */
 
 function undoTurn() {
+
     if (
         winner ||
         pendingMercy ||
@@ -471,217 +495,224 @@ function undoTurn() {
     }
 
     restoreState(turnStart);
+
     moveHistory = [];
 
-    setMessage('Current turn reset.');
+    setMessage("Current turn reset.");
 
     drawBoard();
 }
 
-// END TURN
+/* END TURN */
 
 function endTurn() {
+
     if (winner || pendingMercy) {
         return;
     }
 
     selected = null;
+
     moveHistory = [];
 
     currentTurn =
-        currentTurn === 'virtue'
-            ? 'vice'
-            : 'virtue';
+        currentTurn === "virtue"
+            ? "vice"
+            : "virtue";
 
     turnStart = saveState();
 
     setMessage(
-        (currentTurn === 'virtue'
-            ? 'Virtues'
-            : 'Vices') +
+        (currentTurn === "virtue"
+            ? "Virtues"
+            : "Vices") +
         "' turn. Select a piece."
     );
 
     drawBoard();
 }
 
-// CAPTURED PIECES
+/* CAPTURED PIECES DISPLAY */
 
-function drawCapturedPieces(names, container) {
-    container.innerHTML = '';
+function updateCaptured(id, names) {
+
+    const element = $(id);
+
+    element.replaceChildren();
 
     for (const name of names) {
-        const holder =
-            document.createElement('div');
 
-        holder.className = 'captured-piece';
+        const holder =
+            document.createElement("div");
+
+        holder.className = "captured-piece";
 
         holder.appendChild(
-            makeImage(name, 'captured-image')
+            portrait(name, "captured-image")
         );
 
-        container.appendChild(holder);
+        element.appendChild(holder);
     }
 }
 
-// UPDATE DISPLAY
+/* UPDATE DISPLAYS */
 
 function updateDisplays() {
 
-    if (winner) {
-        turnDisplay.textContent = 'Game Over';
-    } else {
-        turnDisplay.textContent =
-            currentTurn === 'virtue'
-                ? "Virtues' Turn"
-                : "Vices' Turn";
-    }
+    $("turnDisplay").textContent =
+        currentTurn === "virtue"
+            ? "Virtues' Turn"
+            : "Vices' Turn";
 
-    drawCapturedPieces(
-        capturedVices,
-        capturedVicesElement
+    updateCaptured(
+        "capturedVices",
+        capturedVices
     );
 
-    drawCapturedPieces(
-        capturedVirtues,
-        capturedVirtuesElement
+    updateCaptured(
+        "capturedVirtues",
+        capturedVirtues
     );
 
-    undoMoveButton.disabled =
+    const cannotUndo =
         !!winner ||
         !!pendingMercy ||
         moveHistory.length === 0;
 
-    undoTurnButton.disabled =
-        !!winner ||
-        !!pendingMercy ||
-        moveHistory.length === 0;
+    $("undoMove").disabled = cannotUndo;
 
-    endTurnButton.disabled =
+    $("undoTurn").disabled = cannotUndo;
+
+    $("endTurn").disabled =
         !!winner || !!pendingMercy;
 
-    // Victory screen.
-    victoryOverlay.hidden = !winner;
+    $("mercyOverlay").hidden =
+        !pendingMercy;
 
-    if (winner === 'virtue') {
-        victoryTitle.textContent =
-            'THE VIRTUES ARE VICTORIOUS';
+    $("victoryOverlay").hidden =
+        !winner;
 
-        victoryDescription.textContent =
-            'All nine Vices have been defeated. ' +
-            'Virtue has triumphed over corruption.';
-    }
-
-    else if (winner === 'vice') {
-        victoryTitle.textContent =
-            'THE VICES ARE VICTORIOUS';
-
-        victoryDescription.textContent =
-            'Faith, Hope, and Charity have fallen. ' +
-            'The Vices have conquered the Virtues.';
-    }
-
-    // Mercy screen.
-    mercyOverlay.hidden = !pendingMercy;
-    mercyChoices.innerHTML = '';
+    /* MERCY OPTIONS */
 
     if (pendingMercy) {
 
-        for (const name of capturedVirtues) {
+        const choices = $("mercyChoices");
+
+        choices.replaceChildren();
+
+        const uniqueNames =
+            [...new Set(capturedVirtues)];
+
+        for (const name of uniqueNames) {
 
             const button =
-                document.createElement('button');
+                document.createElement("button");
 
-            button.type = 'button';
-            button.className = 'mercy-choice';
+            button.className = "mercy-choice";
 
             button.appendChild(
-                makeImage(
+                portrait(
                     name,
-                    'mercy-choice-image'
+                    "mercy-choice-image"
                 )
             );
 
-            const label =
-                document.createElement('span');
+            button.append(name);
 
-            label.textContent = name;
+            button.addEventListener(
+                "click",
+                () => resolveMercy(name)
+            );
 
-            button.appendChild(label);
-
-            button.addEventListener('click', () => {
-                resolveMercy(name);
-            });
-
-            mercyChoices.appendChild(button);
+            choices.appendChild(button);
         }
+    }
+
+    /* VICTORY MESSAGE */
+
+    if (winner) {
+
+        $("victoryTitle").textContent =
+            winner === "virtue"
+                ? "Virtues Win!"
+                : "Vices Win!";
     }
 }
 
-// BUTTON EVENTS
+/* BUTTON EVENTS */
 
-undoMoveButton.addEventListener(
-    'click',
+$("undoMove").addEventListener(
+    "click",
     undoMove
 );
 
-undoTurnButton.addEventListener(
-    'click',
+$("undoTurn").addEventListener(
+    "click",
     undoTurn
 );
 
-endTurnButton.addEventListener(
-    'click',
+$("endTurn").addEventListener(
+    "click",
     endTurn
 );
 
-document.getElementById('keepMercy')
-    .addEventListener('click', () => {
-        resolveMercy(null);
-    });
+$("keepMercy").addEventListener(
+    "click",
+    () => resolveMercy(null)
+);
 
-document.getElementById('restartGame')
-    .addEventListener('click', resetGame);
+$("restartGame").addEventListener(
+    "click",
+    resetGame
+);
 
-// SPACE BAR
+/* RULEBOOK BUTTON */
 
-document.addEventListener('keydown', event => {
-
-    if (
-        event.code !== 'Space' ||
-        event.repeat
-    ) {
-        return;
+$("rulebookButton").addEventListener(
+    "click",
+    () => {
+        window.open(
+            "rulebook.pdf",
+            "_blank",
+            "noopener"
+        );
     }
+);
 
-    const activeTag =
-        document.activeElement?.tagName;
+/* SPACEBAR */
 
-    if (
-        activeTag === 'INPUT' ||
-        activeTag === 'TEXTAREA' ||
-        activeTag === 'SELECT'
-    ) {
-        return;
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.code !== "Space" ||
+            event.repeat
+        ) {
+            return;
+        }
+
+        if (
+            ["INPUT", "TEXTAREA", "BUTTON"].includes(
+                document.activeElement.tagName
+            )
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (winner) {
+
+            resetGame();
+
+        } else {
+
+            endTurn();
+        }
     }
+);
 
-    event.preventDefault();
-
-    if (winner) {
-        resetGame();
-    }
-
-    else if (!pendingMercy) {
-        endTurn();
-    }
-});
-
-// START GAME
+/* START GAME */
 
 resetGame();
-
-// Rulebook button
-document.getElementById('rulebookButton')
-    .addEventListener('click', () => {
-        window.open('rulebook.pdf', '_blank', 'noopener');
-    });
