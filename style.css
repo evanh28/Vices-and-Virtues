@@ -12,11 +12,11 @@
     --deep-forest: #0b2925;
 
     /* Character adjustments */
-    --virtue-scale: 1.17;
+    --virtue-scale: 1.27;
     --vice-scale: 1.07;
 
-    --virtue-offset: -8%;
-    --vice-offset: -15%;
+    --virtue-offset: -10%;
+    --vice-offset: -10%;
 }
 
 * {
