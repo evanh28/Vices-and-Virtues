@@ -221,8 +221,8 @@ function drawBoard() {
                 square.classList.add('selected');
             }
 
-            square.addEventListener('click', () => {
-                handleSquareClick(row, col);
+            square.addEventListener('click', (event) => {
+                handleSquareClick(row, col, event.shiftKey);
             });
 
             const piece = board[row][col];
@@ -250,14 +250,15 @@ function drawBoard() {
 
 // HANDLE CLICKS
 
-function handleSquareClick(row, col) {
+
+function handleSquareClick(row, col, shiftHeld = false) {
     if (winner || pendingMercy) {
         return;
     }
 
     const clickedPiece = board[row][col];
 
-    // Select piece.
+    // Select a piece if nothing is selected.
     if (!selected) {
         if (
             clickedPiece &&
@@ -265,17 +266,14 @@ function handleSquareClick(row, col) {
         ) {
             selected = { row, col };
 
-            setMessage(
-                clickedPiece.name + ' selected.'
-            );
-
+            setMessage(clickedPiece.name + ' selected.');
             drawBoard();
         }
 
         return;
     }
 
-    // Deselect.
+    // Click selected piece again to deselect.
     if (
         selected.row === row &&
         selected.col === col
@@ -286,22 +284,20 @@ function handleSquareClick(row, col) {
         return;
     }
 
-    // Select another friendly piece.
+    // Normal click on friendly piece switches selection.
     if (
         clickedPiece &&
-        clickedPiece.side === currentTurn
+        clickedPiece.side === currentTurn &&
+        !shiftHeld
     ) {
         selected = { row, col };
 
-        setMessage(
-            clickedPiece.name + ' selected.'
-        );
-
+        setMessage(clickedPiece.name + ' selected.');
         drawBoard();
         return;
     }
 
-    // Move.
+    // Move or capture (including friendly capture).
     movePiece(
         selected.row,
         selected.col,
@@ -323,14 +319,6 @@ function movePiece(fromRow, fromCol, toRow, toCol) {
     if (
         !movingPiece ||
         movingPiece.side !== currentTurn
-    ) {
-        return;
-    }
-
-    // No friendly captures.
-    if (
-        targetPiece &&
-        targetPiece.side === currentTurn
     ) {
         return;
     }
